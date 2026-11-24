@@ -1,7 +1,7 @@
 import { SERVICES } from '../../data/siteData';
-import { Code2, MapPin, TrendingUp, Zap, Palette, Settings, Mail, CheckSquare } from 'lucide-react';
+import { Code2, MapPin, TrendingUp, Zap, Palette, Settings, Mail, CheckSquare, MousePointerClick } from 'lucide-react';
 
-const ICON_MAP = { Code2, MapPin, TrendingUp, Zap, Palette, Settings, Mail, CheckSquare };
+const ICON_MAP = { Code2, MapPin, TrendingUp, Zap, Palette, Settings, Mail, CheckSquare, MousePointerClick };
 const items = [...SERVICES, ...SERVICES, ...SERVICES];
 const itemsRev = [...SERVICES, ...SERVICES, ...SERVICES].reverse();
 

@@ -1,13 +1,13 @@
 import SEO from '../../components/SEO';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Check, Search, TrendingUp, Share2, Code2, ShoppingCart, FileText, Palette, Mail, Briefcase, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, Check, Search, TrendingUp, Share2, Code2, ShoppingCart, FileText, Palette, Mail, Briefcase, ChevronDown, ChevronUp, MousePointerClick } from 'lucide-react';
 import { SERVICES, CALENDLY_LINK } from '../../data/siteData';
 import CTABanner from '../../components/home/CTABanner';
 import TestimonialsSection from '../../components/home/TestimonialsSection';
 import { useState } from 'react';
 
-const ICON_MAP = { Search, TrendingUp, Share2, Code2, ShoppingCart, FileText, Palette, Mail, Briefcase };
+const ICON_MAP = { Search, TrendingUp, Share2, Code2, ShoppingCart, FileText, Palette, Mail, Briefcase, MousePointerClick };
 
 const SERVICE_FAQS = {
   'website-development': [

@@ -17,6 +17,7 @@ const NAV_SERVICE_IDS = [
   'branding',
   'tech-ops',
   'search-engine-optimization',
+  'google-ads',
 ];
 
 // filter(Boolean) guards the case where a service is deleted in the admin panel

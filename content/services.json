@@ -54,6 +54,25 @@
     ]
   },
   {
+    "id": "google-ads",
+    "slug": "/services/google-ads",
+    "icon": "MousePointerClick",
+    "title": "Google Ads Management",
+    "h1": "Google Ads Services for Small Businesses",
+    "short": "Google Ads",
+    "tagline": "Reach More Customers. Make Your Ad Budget Count.",
+    "description": "Google Ads campaigns built around your goals and budget, from keyword research and setup to conversion tracking, so you pay for calls, inquiries, and sales, not just clicks.",
+    "color": "from-pink-500 to-orange-500",
+    "features": [
+      "Account Setup & Audits",
+      "Keyword Research",
+      "Search Ads Management",
+      "Local Campaigns",
+      "Landing Page Optimization",
+      "Conversion Tracking"
+    ]
+  },
+  {
     "id": "google-business-profile",
     "slug": "/services/google-business-profile",
     "icon": "MapPin",

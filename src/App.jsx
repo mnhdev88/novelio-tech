@@ -17,6 +17,7 @@ const ServiceDetailPage              = lazy(() => import('./pages/services/Servi
 const WebsiteDevelopmentPage         = lazy(() => import('./pages/services/WebsiteDevelopmentPage'));
 const MobileAppDevelopmentPage       = lazy(() => import('./pages/services/MobileAppDevelopmentPage'));
 const SearchEngineOptimizationPage   = lazy(() => import('./pages/services/SearchEngineOptimizationPage'));
+const GoogleAdsPage                  = lazy(() => import('./pages/services/GoogleAdsPage'));
 const SeoPlansPage                   = lazy(() => import('./pages/services/SeoPlansPage'));
 const SeoPricePage                   = lazy(() => import('./pages/services/SeoPricePage'));
 const PricingPage        = lazy(() => import('./pages/PricingPage'));
@@ -93,6 +94,7 @@ function Layout() {
             <Route path="/services/website-development"          element={<WebsiteDevelopmentPage />} />
             <Route path="/services/mobile-app-development"        element={<MobileAppDevelopmentPage />} />
             <Route path="/services/search-engine-optimization"  element={<SearchEngineOptimizationPage />} />
+            <Route path="/services/google-ads"                   element={<GoogleAdsPage />} />
             <Route path="/services/seo-plans"                    element={<SeoPlansPage />} />
             <Route path="/services/seo-price"                    element={<SeoPricePage />} />
             <Route path="/services/:serviceId"                   element={<ServiceDetailPage />} />
