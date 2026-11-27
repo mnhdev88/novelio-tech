@@ -3,6 +3,7 @@
   "tagline": "Your Dedicated Business Growth Partner",
   "email": "info@noveliotech.com",
   "phone": "+1 (908) 639-5666",
+  "phoneIndia": "+91 97566 30803",
   "whatsapp": "+15733270153",
   "address": "The Green, Suite A, Dover, DE 19901, USA",
   "website": "https://www.noveliotech.com",
@@ -29,14 +30,14 @@
       "gstin": "07ABAFN1275B1ZQ",
       "pan": "ABAFN1275B",
       "email": "info@noveliotech.com",
-      "phone": "+91 99111 50505",
-      "phoneHref": "+919911150505",
+      "phone": "+91 98919 10408",
+      "phoneHref": "+919891910408",
       "grievanceOfficer": {
         "name": "Ajay Tyagi",
         "title": "Director",
         "email": "ajay@noveliotech.com",
-        "phone": "+91 99111 50505",
-        "phoneHref": "+919911150505",
+        "phone": "+91 98919 10408",
+        "phoneHref": "+919891910408",
         "address": "2nd Floor, House No. 204, Vivekanand Puri Road, Vivekanand Puri, New Delhi, North Delhi, Delhi – 110007, India"
       }
     }

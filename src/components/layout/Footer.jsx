@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, ArrowRight, Send } from 'lucide-react';
 import { FaLinkedinIn, FaYoutube } from 'react-icons/fa6';
-import { COMPANY, SERVICES, NAVIGATION, PHONE_TEL } from '../../data/siteData';
+import { COMPANY, SERVICES, NAVIGATION, PHONE_TEL, PHONE_INDIA, PHONE_INDIA_TEL } from '../../data/siteData';
 import { US_ENTITY, INDIA_ENTITY } from '../shared/LegalEntities';
 import { useState } from 'react';
 import { trackEvent } from '../../utils/analytics';
@@ -157,7 +157,16 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-3">
                 <Phone className="w-4 h-4 text-[#F0D030] mt-0.5 flex-shrink-0" />
-                <a href={PHONE_TEL} className="text-slate-300 hover:text-white text-sm transition-colors">{COMPANY.phone}</a>
+                <div className="flex flex-col gap-1.5">
+                  <a href={PHONE_TEL} className="text-slate-300 hover:text-white text-sm transition-colors">
+                    <span className="font-semibold text-white mr-1.5">US</span>{COMPANY.phone}
+                  </a>
+                  {PHONE_INDIA && (
+                    <a href={PHONE_INDIA_TEL} className="text-slate-300 hover:text-white text-sm transition-colors">
+                      <span className="font-semibold text-white mr-1.5">IN</span>{PHONE_INDIA}
+                    </a>
+                  )}
+                </div>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-[#F0D030] mt-0.5 flex-shrink-0" />

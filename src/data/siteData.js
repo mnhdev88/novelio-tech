@@ -53,6 +53,10 @@ export const COMPANY = companyJson;
 // re-deriving it with a slightly different regex each time.
 export const PHONE_TEL = `tel:${companyJson.phone.replace(/[^\d+]/g, '')}`;
 
+// India sales line, shown next to the US number. Empty in settings = hidden.
+export const PHONE_INDIA = companyJson.phoneIndia || '';
+export const PHONE_INDIA_TEL = PHONE_INDIA ? `tel:${PHONE_INDIA.replace(/[^\d+]/g, '')}` : '';
+
 // wa.me only accepts bare digits, so strip anything the panel may have picked up
 // (a leading "+", spaces, brackets) rather than trusting the field to be clean.
 export const WHATSAPP_URL = `https://wa.me/${companyJson.whatsapp.replace(/\D/g, '')}`;

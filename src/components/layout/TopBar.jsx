@@ -1,7 +1,7 @@
 import { Mail, Phone, Clock, LayoutDashboard } from 'lucide-react';
 import { FaLinkedinIn, FaYoutube } from 'react-icons/fa6';
 import { Link } from 'react-router-dom';
-import { COMPANY, PHONE_TEL } from '../../data/siteData';
+import { COMPANY, PHONE_TEL, PHONE_INDIA, PHONE_INDIA_TEL } from '../../data/siteData';
 import { useAuth } from '../../portal/AuthContext';
 
 export default function TopBar() {
@@ -26,9 +26,21 @@ export default function TopBar() {
               className="flex items-center gap-1.5 hover:text-white transition-colors"
             >
               <Phone className="w-3 h-3" />
+              <span className="font-semibold text-white/80">US</span>
               {COMPANY.phone}
             </a>
-            <span className="flex items-center gap-1.5">
+            {PHONE_INDIA && (
+              <a
+                href={PHONE_INDIA_TEL}
+                className="flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <Phone className="w-3 h-3" />
+                <span className="font-semibold text-white/80">IN</span>
+                {PHONE_INDIA}
+              </a>
+            )}
+            {/* Hours drop out on narrower screens so the two phone numbers fit. */}
+            <span className="hidden xl:flex items-center gap-1.5">
               <Clock className="w-3 h-3" />
               {COMPANY.hours}
             </span>

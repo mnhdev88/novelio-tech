@@ -2,7 +2,7 @@ import SEO from '../components/SEO';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Phone, MessageCircle, Send, Check, ChevronDown, ChevronUp } from 'lucide-react';
-import { COMPANY, PHONE_TEL, WHATSAPP_URL } from '../data/siteData';
+import { COMPANY, PHONE_TEL, PHONE_INDIA, PHONE_INDIA_TEL, WHATSAPP_URL } from '../data/siteData';
 import { US_ENTITY, INDIA_ENTITY } from '../components/shared/LegalEntities';
 import { trackEvent } from '../utils/analytics';
 import { captureLead } from '../utils/leadCapture';
@@ -110,11 +110,39 @@ export default function ContactPage() {
         <div className="container-xl">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
-              { icon: Phone, label: 'Call Us', value: COMPANY.phone, sub: 'Mon–Fri, 9am–6pm EST', href: PHONE_TEL, color: 'from-brand-purple to-brand-blue' },
+              {
+                icon: Phone, label: 'Call Us', sub: 'Mon–Fri, 9am–6pm EST', color: 'from-brand-purple to-brand-blue',
+                phones: [
+                  { region: 'US', number: COMPANY.phone, href: PHONE_TEL },
+                  { region: 'IN', number: PHONE_INDIA, href: PHONE_INDIA_TEL },
+                ].filter((p) => p.number),
+              },
               { icon: MessageCircle, label: 'WhatsApp', value: 'Chat with us 24/7', sub: 'Instant response', href: WHATSAPP_URL, color: 'from-[#128C7E] to-[#25D366]' },
               { icon: Mail, label: 'Email Us', value: COMPANY.email, sub: 'Response within 24 hrs', href: `mailto:${COMPANY.email}`, color: 'from-brand-blue to-brand-cyan' },
             ].map((item, i) => {
               const Icon = item.icon;
+              // The phone card holds two numbers, so it can't be one big link:
+              // each number gets its own tap-to-call link instead.
+              if (item.phones) {
+                return (
+                  <motion.div key={i}
+                    initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.1 }}
+                    className="glass-card gradient-border rounded-2xl p-7 flex items-center gap-5 group hover:-translate-y-1 hover:shadow-glow transition-all duration-300">
+                    <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${item.color} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-glow`}>
+                      <Icon className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-[#5C6685] text-xs uppercase tracking-widest font-medium mb-1">{item.label}</div>
+                      {item.phones.map((p) => (
+                        <a key={p.region} href={p.href} className="block text-[#0D246A] hover:text-brand-purple font-heading font-600 text-[15px] mb-0.5 transition-colors">
+                          <span className="inline-block w-7 text-[11px] font-700 text-[#5C6685]">{p.region}</span>{p.number}
+                        </a>
+                      ))}
+                      <div className="text-[#5C6685] text-xs">{item.sub}</div>
+                    </div>
+                  </motion.div>
+                );
+              }
               return (
                 <motion.a key={i} href={item.href} target={i === 1 ? '_blank' : undefined} rel="noopener noreferrer"
                   initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.1 }}

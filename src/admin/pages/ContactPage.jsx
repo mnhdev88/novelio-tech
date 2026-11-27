@@ -34,10 +34,16 @@ export default function ContactPage() {
         <div className="grid sm:grid-cols-2 gap-4">
           <Text label="Email" value={data.email} onChange={(v) => set({ email: v })} />
           <Text
-            label="Phone"
+            label="Phone (US)"
             hint="Shown exactly as typed, e.g. +1 (908) 639-5666"
             value={data.phone}
             onChange={(v) => set({ phone: v })}
+          />
+          <Text
+            label="Phone (India)"
+            hint="Shown next to the US number, e.g. +91 97566 30803. Leave blank to hide it."
+            value={data.phoneIndia}
+            onChange={(v) => set({ phoneIndia: v })}
           />
           <Text
             label="WhatsApp number"
