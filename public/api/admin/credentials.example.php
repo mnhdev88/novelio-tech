@@ -31,5 +31,5 @@ define('ADMIN_GH_TOKEN',  'github_pat_REPLACE_ME');
 define('ADMIN_INSTALL_KEY', 'change-me-to-a-long-random-string');
 
 // ── Optional ─────────────────────────────────────────────────────────────────
-// Where "new lead" notifications go. Defaults to the PayPal notify address.
-define('ADMIN_NOTIFY_EMAIL', 'ajay@noveliotech.com');
+// Where "new lead" notifications go. Defaults to info@noveliotech.com.
+// define('ADMIN_NOTIFY_EMAIL', 'info@noveliotech.com');

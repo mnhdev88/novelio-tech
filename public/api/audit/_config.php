@@ -53,16 +53,12 @@ if (!defined('AUDIT_PSI_KEY') || strpos(AUDIT_PSI_KEY, 'PASTE_') === 0) {
 
 if (!defined('AUDIT_CACHE_TTL'))     define('AUDIT_CACHE_TTL', 86400);   // 24h
 if (!defined('AUDIT_RATE_PER_HOUR')) define('AUDIT_RATE_PER_HOUR', 10);
-if (!defined('AUDIT_NOTIFY_EMAIL'))  define('AUDIT_NOTIFY_EMAIL', 'ajay@noveliotech.com');
+if (!defined('AUDIT_NOTIFY_EMAIL'))  define('AUDIT_NOTIFY_EMAIL', 'info@noveliotech.com');
 
-// The address the visitor's report is sent FROM. It must be a real mailbox on
-// this domain: the host's SPF record covers its own mail servers, so a From
-// address anywhere else fails the check outright, and an address here that does
-// not exist means bounces vanish and providers start distrusting the domain.
-if (!defined('AUDIT_FROM_EMAIL')) define('AUDIT_FROM_EMAIL', 'info@noveliotech.com');
+// The display name on the visitor's report. The address itself is always the
+// SMTP mailbox configured in ../_mailer.php (info@noveliotech.com).
 if (!defined('AUDIT_FROM_NAME'))  define('AUDIT_FROM_NAME',  'Novelio Technologies');
-// Where a reply lands. Different from the sender on purpose — the report comes
-// from a general address, the conversation goes to a person.
+// Where a visitor's reply lands.
 if (!defined('AUDIT_REPLY_TO'))   define('AUDIT_REPLY_TO', AUDIT_NOTIFY_EMAIL);
 
 // Links inside the email. Absolute, because an email client has no site to be

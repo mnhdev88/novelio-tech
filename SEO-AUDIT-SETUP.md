@@ -152,23 +152,22 @@ attached — and it is the proof that the emailed list is real.
 
 #### If the emails do not arrive
 
-They are sent with PHP `mail()` from `AUDIT_FROM_EMAIL`, which defaults to
-`info@noveliotech.com`. Four things do the work of keeping them out of spam, and
-all four are in `_mail.php`: a From address on this domain so SPF passes, an
-envelope sender (`-f`) so the bounce path matches it, a real plaintext part
-alongside the HTML, and a Message-ID and Date.
+All site email goes through `public/api/_mailer.php`, which logs in to
+`smtp.gmail.com` as info@noveliotech.com with a Google app password, so SPF and
+DKIM pass. Setup is in `public/api/mail-credentials.example.php`: the app password
+goes in `novelio-mail-credentials.php` above public_html. Without it, or if Google
+refuses the login, mail falls back to PHP `mail()` and the reason goes to the PHP
+error log.
 
-If deliverability is still poor — check a Gmail and an Outlook address, spam
-folders included, before deciding — the fix is authenticated SMTP rather than
-more headers. Point `au_send_report()` at your own mailbox over SMTP; everything
-else about the flow stays as it is.
+To check the setup, sign in to /admin as an admin and open
+`/api/admin/mail-test.php?send=1`. It sends a test message and shows Google's
+exact reply if it fails.
 
-Override the sender if you want a different mailbox, but keep it on this domain:
+Optional overrides in `novelio-audit-credentials.php`:
 
 ```php
-define('AUDIT_FROM_EMAIL', 'reports@noveliotech.com');
 define('AUDIT_FROM_NAME',  'Novelio Technologies');
-define('AUDIT_REPLY_TO',   'ajay@noveliotech.com');
+define('AUDIT_REPLY_TO',   'info@noveliotech.com');
 define('AUDIT_CTA_URL',    'https://www.noveliotech.com/contact');
 ```
 

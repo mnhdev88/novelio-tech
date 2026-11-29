@@ -48,7 +48,7 @@ if (!$__admin_loaded || !defined('ADMIN_GH_TOKEN')) {
 }
 
 if (!defined('ADMIN_GH_BRANCH'))   define('ADMIN_GH_BRANCH', 'main');
-if (!defined('ADMIN_NOTIFY_EMAIL')) define('ADMIN_NOTIFY_EMAIL', 'ajay@noveliotech.com');
+if (!defined('ADMIN_NOTIFY_EMAIL')) define('ADMIN_NOTIFY_EMAIL', 'info@noveliotech.com');
 if (!defined('ADMIN_INSTALL_KEY'))  define('ADMIN_INSTALL_KEY', '');
 
 // Content files the panel is allowed to write, as a whitelist of path prefixes.

@@ -12,20 +12,14 @@
 //
 // DELIVERABILITY
 //
-// This is the first mail this site sends to an address it does not own, which
-// is a different problem from the internal notifications. Four things here are
-// what keep it out of spam, and none of them are decoration:
-//   * From is a real mailbox on this domain, so SPF passes;
-//   * the envelope sender is set (-f) so the bounce path matches;
-//   * multipart/alternative with a genuine plaintext part, because HTML-only
-//     mail scores badly everywhere;
-//   * a Message-ID and Date, whose absence is itself a spam signal.
-//
-// If deliverability still proves poor, the fix is authenticated SMTP rather
-// than more headers — see SEO-AUDIT-SETUP.md.
+// Sent through ../_mailer.php, which logs in to Google's SMTP as the site's
+// Workspace mailbox, so SPF and DKIM pass. Both a plaintext and an HTML part go
+// out, because HTML-only mail scores badly everywhere. See _mailer.php for the
+// fallback when SMTP is not configured.
 // ─────────────────────────────────────────────────────────────────────────────
 
 require_once __DIR__ . '/_lib.php';
+require_once dirname(__DIR__) . '/_mailer.php';
 
 /**
  * Send the summary to the visitor. Returns true only if the mail server
@@ -44,57 +38,20 @@ function au_send_report(array $report, $to, $name = '') {
 
     $subject = sprintf('Your SEO audit: %s scored %d/100', $host, $score);
 
-    $boundary = 'nvl-' . bin2hex(random_bytes(12));
-
-    $headers = implode("\r\n", [
-        'From: ' . au_mail_encode_name(AUDIT_FROM_NAME) . ' <' . AUDIT_FROM_EMAIL . '>',
-        'Reply-To: ' . AUDIT_REPLY_TO,
-        'Date: ' . date('r'),
-        'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . au_mail_domain() . '>',
-        'MIME-Version: 1.0',
-        'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
-        // Marks it as a transactional reply to something they asked for, which
-        // is what it is — they typed the address and pressed the button.
-        'Auto-Submitted: auto-generated',
-        'X-Mailer: NovelioAudit',
-    ]);
-
     $text = au_report_text($report, $name, $host, $score, $fails, $warns, $top, $passed);
     $html = au_report_html($report, $name, $host, $score, $fails, $warns, $top, $passed);
 
-    $body = "--$boundary\r\n"
-        . "Content-Type: text/plain; charset=UTF-8\r\n"
-        . "Content-Transfer-Encoding: 8bit\r\n\r\n"
-        . $text . "\r\n\r\n"
-        . "--$boundary\r\n"
-        . "Content-Type: text/html; charset=UTF-8\r\n"
-        . "Content-Transfer-Encoding: 8bit\r\n\r\n"
-        . $html . "\r\n\r\n"
-        . "--$boundary--\r\n";
-
-    // The 5th argument sets the envelope sender. Without it the bounce address
-    // is the web server's system user, which does not match the From domain and
-    // is one of the commonest reasons shared-host mail lands in spam.
-    $ok = @mail($to, au_mail_encode_subject($subject), $body, $headers, '-f' . AUDIT_FROM_EMAIL);
-
-    if (!$ok) @error_log('[audit] could not send report email to ' . $to);
-    return (bool) $ok;
-}
-
-/** Domain for the Message-ID, taken from the sender so the two agree. */
-function au_mail_domain() {
-    $at = strrchr(AUDIT_FROM_EMAIL, '@');
-    return $at ? substr($at, 1) : 'noveliotech.com';
-}
-
-/** RFC 2047 encoding, needed the moment a subject or name is not plain ASCII. */
-function au_mail_encode_subject($s) {
-    return preg_match('/[\x80-\xFF]/', $s) ? '=?UTF-8?B?' . base64_encode($s) . '?=' : $s;
-}
-
-function au_mail_encode_name($s) {
-    if (preg_match('/[\x80-\xFF]/', $s)) return '=?UTF-8?B?' . base64_encode($s) . '?=';
-    return '"' . str_replace('"', '', $s) . '"';
+    return nv_send_mail([
+        'to'        => $to,
+        'subject'   => $subject,
+        'text'      => $text,
+        'html'      => $html,
+        'from_name' => AUDIT_FROM_NAME,
+        'reply_to'  => AUDIT_REPLY_TO,
+        // Marks it as a transactional reply to something they asked for, which
+        // is what it is: they typed the address and pressed the button.
+        'headers'   => ['Auto-Submitted' => 'auto-generated'],
+    ]);
 }
 
 /** A verdict in words, so the number is not the only thing carrying meaning. */

@@ -50,3 +50,7 @@ novelio-admin-data/
 # SEO audit tool secrets — the PageSpeed key never goes in git (see SEO-AUDIT-SETUP.md)
 public/api/audit/credentials.local.php
 novelio-audit-credentials.php
+
+# Outgoing mail (Google app password) — never in git (see public/api/mail-credentials.example.php)
+public/api/mail-credentials.local.php
+novelio-mail-credentials.php

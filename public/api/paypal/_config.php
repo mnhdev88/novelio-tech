@@ -87,7 +87,7 @@ if (!defined('PAYPAL_ORDER_LOG')) {
     define('PAYPAL_ORDER_LOG', $SECRETS_DIR . '/novelio-orders.log');
 }
 if (!defined('PAYPAL_NOTIFY_EMAIL')) {
-    define('PAYPAL_NOTIFY_EMAIL', 'ajay@noveliotech.com');
+    define('PAYPAL_NOTIFY_EMAIL', 'info@noveliotech.com');
 }
 
 // ── Authoritative price table ────────────────────────────────────────────────

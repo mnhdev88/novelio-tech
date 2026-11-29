@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 require __DIR__ . '/_config.php';
+require_once dirname(__DIR__) . '/_mailer.php';
 
 /** Send a JSON response and stop. */
 function respond($data, $status = 200) {
@@ -159,6 +160,6 @@ function notify_team(array $order) {
         '',
         'Reminder: this is a one-time charge. Follow up to onboard and confirm scope.',
     ];
-    $headers = 'From: no-reply@noveliotech.com' . "\r\n" . 'Content-Type: text/plain; charset=UTF-8';
-    @mail($to, $subject, implode("\n", $lines), $headers);
+    $reply = filter_var($order['customer_email'] ?? '', FILTER_VALIDATE_EMAIL) ? $order['customer_email'] : '';
+    nv_send_mail(['to' => $to, 'subject' => $subject, 'text' => implode("\n", $lines), 'reply_to' => $reply]);
 }

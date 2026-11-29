@@ -10,6 +10,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 require __DIR__ . '/_config.php';
+require_once dirname(__DIR__) . '/_mailer.php';
 
 /** Send a JSON response and stop. */
 function rzp_respond($data, $status = 200) {
@@ -344,8 +345,8 @@ function rzp_notify_team(array $order) {
         '',
         'Reminder: this is a one-time charge. Follow up to onboard and confirm scope.',
     ];
-    $headers = 'From: no-reply@noveliotech.com' . "\r\n" . 'Content-Type: text/plain; charset=UTF-8';
-    @mail($to, $subject, implode("\n", $lines), $headers);
+    $reply = filter_var($order['customer_email'] ?? '', FILTER_VALIDATE_EMAIL) ? $order['customer_email'] : '';
+    nv_send_mail(['to' => $to, 'subject' => $subject, 'text' => implode("\n", $lines), 'reply_to' => $reply]);
 }
 
 // ── Subscriptions (/pay links with ?months=) ─────────────────────────────────
@@ -536,10 +537,7 @@ function rzp_log_event($eventId, $name, $subscriptionId) {
 /** Plain-text email, best effort. */
 function rzp_mail($to, $subject, array $lines) {
     if (!is_string($to) || !filter_var($to, FILTER_VALIDATE_EMAIL)) return;
-    $headers = 'From: no-reply@noveliotech.com' . "\r\n"
-        . 'Reply-To: ' . RAZORPAY_NOTIFY_EMAIL . "\r\n"
-        . 'Content-Type: text/plain; charset=UTF-8';
-    @mail($to, $subject, implode("\n", $lines), $headers);
+    nv_send_mail(['to' => $to, 'subject' => $subject, 'text' => implode("\n", $lines), 'reply_to' => RAZORPAY_NOTIFY_EMAIL]);
 }
 
 /** Team + client emails for a successful subscription charge. */

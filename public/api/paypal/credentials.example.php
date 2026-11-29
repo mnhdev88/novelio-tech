@@ -21,5 +21,5 @@ define('PAYPAL_CLIENT_ID', 'PASTE_YOUR_CLIENT_ID_HERE');
 define('PAYPAL_SECRET',    'PASTE_YOUR_SECRET_HERE');
 
 // Optional overrides:
-// define('PAYPAL_NOTIFY_EMAIL', 'ajay@noveliotech.com');
+// define('PAYPAL_NOTIFY_EMAIL', 'info@noveliotech.com');
 // define('PAYPAL_ORDER_LOG', __DIR__ . '/novelio-orders.log');

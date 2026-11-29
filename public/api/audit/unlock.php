@@ -178,9 +178,11 @@ function au_notify(array $r) {
     $lines[] = 'Opening line for the follow-up: lead with the worst finding above, name their';
     $lines[] = 'site, and say what it is costing them. They already saw the score.';
 
-    $headers = 'From: Novelio Audit <noreply@noveliotech.com>' . "\r\n"
-        . 'Reply-To: ' . $r['email'] . "\r\n"
-        . 'Content-Type: text/plain; charset=UTF-8';
-
-    @mail($to, 'SEO audit lead: ' . $r['host'] . ' (' . $r['score'] . '/100)', implode("\n", $lines), $headers);
+    nv_send_mail([
+        'to'        => $to,
+        'subject'   => 'SEO audit lead: ' . $r['host'] . ' (' . $r['score'] . '/100)',
+        'text'      => implode("\n", $lines),
+        'from_name' => 'Novelio Audit',
+        'reply_to'  => $r['email'],
+    ]);
 }

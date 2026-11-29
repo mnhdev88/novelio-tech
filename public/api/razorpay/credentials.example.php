@@ -31,5 +31,5 @@ define('RAZORPAY_WEBHOOK_SECRET', 'PASTE_YOUR_WEBHOOK_SECRET_HERE');
 // define('RAZORPAY_CURRENCIES', 'INR,USD');
 // GST added to INR charges (percent). 0 disables it.
 // define('RAZORPAY_GST_PERCENT', 18);
-// define('RAZORPAY_NOTIFY_EMAIL', 'ajay@noveliotech.com');
+// define('RAZORPAY_NOTIFY_EMAIL', 'info@noveliotech.com');
 // define('RAZORPAY_ORDER_LOG', __DIR__ . '/novelio-orders.log');

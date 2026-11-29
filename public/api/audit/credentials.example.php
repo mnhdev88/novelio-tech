@@ -32,4 +32,4 @@ define('AUDIT_PSI_KEY', 'PASTE_YOUR_GOOGLE_API_KEY_HERE');
 // Audits one IP address may start per hour.
 // define('AUDIT_RATE_PER_HOUR', 10);
 // Where a completed audit's lead notification is sent.
-// define('AUDIT_NOTIFY_EMAIL', 'ajay@noveliotech.com');
+// define('AUDIT_NOTIFY_EMAIL', 'info@noveliotech.com');

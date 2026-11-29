@@ -106,7 +106,7 @@ if (!defined('RAZORPAY_EVENT_LOG'))  define('RAZORPAY_EVENT_LOG', $SECRETS_DIR .
 if (!defined('RAZORPAY_SUB_MAX_MONTHS')) define('RAZORPAY_SUB_MAX_MONTHS', 60);
 
 if (!defined('RAZORPAY_NOTIFY_EMAIL')) {
-    define('RAZORPAY_NOTIFY_EMAIL', 'ajay@noveliotech.com');
+    define('RAZORPAY_NOTIFY_EMAIL', 'info@noveliotech.com');
 }
 
 // Shared price table (single source of truth, also used by PayPal).

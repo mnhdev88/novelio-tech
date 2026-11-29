@@ -113,10 +113,12 @@ store_append('leads.jsonl', [
 ]);
 
 // Best-effort notification; a mail failure must not fail the submission.
-@mail(
-    ADMIN_NOTIFY_EMAIL,
-    'New lead: ' . ($name !== '' ? $name : $email),
-    implode("\n", [
+require_once dirname(__DIR__) . '/_mailer.php';
+nv_send_mail([
+    'to'       => ADMIN_NOTIFY_EMAIL,
+    'subject'  => 'New lead: ' . ($name !== '' ? $name : $email),
+    'reply_to' => $email,
+    'text'     => implode("\n", [
         'A new enquiry came in through the website.',
         '',
         'Name:    ' . ($name ?: '-'),
@@ -128,7 +130,6 @@ store_append('leads.jsonl', [
         '',
         'See it in the panel: https://www.noveliotech.com/admin/leads',
     ]),
-    'From: no-reply@noveliotech.com' . "\r\n" . 'Content-Type: text/plain; charset=UTF-8'
-);
+]);
 
 a_respond(['ok' => true]);
