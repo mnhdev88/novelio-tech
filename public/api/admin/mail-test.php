@@ -22,6 +22,9 @@ $out = [
     'host'            => $cfg['host'],
     'port'            => $cfg['port'],
     'user'            => $cfg['user'],
+    // Length only, never the value: a Google app password is 16 letters, so any
+    // other number means it was copied wrong.
+    'pass_length'     => strlen($cfg['pass']),
     'from'            => $cfg['from'],
     'notify_to'       => ADMIN_NOTIFY_EMAIL,
     'openssl'         => extension_loaded('openssl'),

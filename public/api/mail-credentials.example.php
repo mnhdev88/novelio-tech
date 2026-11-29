@@ -33,6 +33,11 @@
 define('MAIL_SMTP_USER', 'info@noveliotech.com');
 define('MAIL_SMTP_PASS', 'PASTE_YOUR_16_CHARACTER_APP_PASSWORD_HERE');
 
+// If info@ is an ALIAS of another Workspace user rather than its own account,
+// log in as that user (MAIL_SMTP_USER + their app password) and keep info@ as
+// the From address here:
+// define('MAIL_FROM_EMAIL', 'info@noveliotech.com');
+
 // Optional overrides:
 // Port 587 (STARTTLS) is the default. If the host blocks it, try 465 (SSL).
 // define('MAIL_SMTP_PORT', 465);

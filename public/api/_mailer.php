@@ -49,7 +49,7 @@ function nv_mail_config() {
     static $cfg = null;
     if ($cfg !== null) return $cfg;
 
-    foreach (['MAIL_SMTP_USER', 'MAIL_SMTP_PASS', 'MAIL_SMTP_HOST', 'MAIL_SMTP_PORT', 'MAIL_FROM_NAME'] as $k) {
+    foreach (['MAIL_SMTP_USER', 'MAIL_SMTP_PASS', 'MAIL_SMTP_HOST', 'MAIL_SMTP_PORT', 'MAIL_FROM_EMAIL', 'MAIL_FROM_NAME'] as $k) {
         $v = nv_mail_env($k);
         if ($v !== '' && !defined($k)) define($k, $v);
     }
@@ -65,16 +65,24 @@ function nv_mail_config() {
     }
 
     $user = defined('MAIL_SMTP_USER') ? trim(MAIL_SMTP_USER) : '';
-    // Google shows app passwords in four groups of four; the spaces are display only.
-    $pass = defined('MAIL_SMTP_PASS') ? str_replace(' ', '', MAIL_SMTP_PASS) : '';
-    if (strpos($pass, 'PASTE_') === 0) $pass = '';   // template placeholder = not configured
+    // Google shows app passwords in four groups of four; the spaces are display
+    // only. Copying from that dialog can bring non-breaking spaces along, so strip
+    // every kind of whitespace, not just ASCII spaces.
+    $pass = defined('MAIL_SMTP_PASS') ? preg_replace('/[\s\x{00A0}\x{2000}-\x{200B}\x{202F}\x{FEFF}]+/u', '', MAIL_SMTP_PASS) : '';
+    if (strpos((string) $pass, 'PASTE_') === 0) $pass = '';   // template placeholder = not configured
+
+    // The From address defaults to the login. Set MAIL_FROM_EMAIL when the login
+    // is a different Workspace user and info@ is that user's alias; Gmail keeps
+    // the alias as From only if it is listed under the user's "Send mail as".
+    $from = defined('MAIL_FROM_EMAIL') ? trim(MAIL_FROM_EMAIL) : $user;
+    if (!filter_var($from, FILTER_VALIDATE_EMAIL)) $from = 'info@noveliotech.com';
 
     $cfg = [
         'host'      => defined('MAIL_SMTP_HOST') ? MAIL_SMTP_HOST : 'smtp.gmail.com',
         'port'      => defined('MAIL_SMTP_PORT') ? (int) MAIL_SMTP_PORT : 587,
         'user'      => $user,
-        'pass'      => $pass,
-        'from'      => $user !== '' ? $user : 'info@noveliotech.com',
+        'pass'      => (string) $pass,
+        'from'      => $from,
         'from_name' => defined('MAIL_FROM_NAME') ? MAIL_FROM_NAME : 'Novelio Technologies',
     ];
     $cfg['smtp'] = $cfg['user'] !== '' && $cfg['pass'] !== '';
