@@ -100,5 +100,11 @@
     "id": 17,
     "status": "published",
     "publishAt": null
+  },
+  {
+    "slug": "how-seo-helps-businesses-grow",
+    "id": 18,
+    "status": "published",
+    "publishAt": null
   }
 ]
