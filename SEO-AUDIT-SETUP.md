@@ -239,13 +239,18 @@ Where each fact comes from, all free with no keys:
 
 | Fact | Source |
 |---|---|
-| Domain age, registrar, expiry, transfer lock | RDAP: the registry named in IANA's bootstrap file (`data.iana.org/rdap/dns.json`, cached a week), else `rdap.org`; plain WHOIS on port 43 for TLDs with no RDAP |
-| Hosting provider, network country | RDAP for the site's IP via `rdap.org`, reverse DNS, and headers like `platform: hostinger` |
+| Domain age, registrar, expiry, transfer lock | RDAP, straight to the registry named in IANA's bootstrap file (`data.iana.org/rdap/dns.json`, cached a week); plain WHOIS on port 43 for TLDs with no RDAP |
+| Hosting provider, IP registration country | RDAP for the site's IP via `rdap.arin.net` (which redirects to the right regional registry), reverse DNS, and headers like `platform: hostinger` |
+| Pages in the sitemap | The sitemap found by the sitemap check; for a sitemap index, up to 30 child files counted in parallel, streamed so big files are never held in memory |
 | DNS provider | the domain's NS records |
 | CDN, web server, PHP version, HTTP/2 or 3 | response headers and the negotiated protocol |
 | Technology and tracking tags | patterns in the page's HTML; Search Console also via DNS TXT |
 | Crawler access | the site's robots.txt, parsed per RFC 9309 |
 | Broken links | HEAD (then GET) on up to 15 links from the page, 4 at a time per host |
+
+Do not use `rdap.org` from the server: it refuses non-browser clients with a 403.
+The "IP registered in" country is where the IP block is registered (Hostinger's
+is Lithuania), not necessarily where the server is, and the report says so.
 
 All outbound lookups run in one parallel batch with a 6-second cap, so the audit
 gets a few seconds slower at most, and anything that does not answer is shown as

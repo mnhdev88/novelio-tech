@@ -90,10 +90,13 @@ function DomainHosting({ domain, dns, hosting }) {
     ? 'The CDN sits in front of the real server, so the host cannot be seen from outside.'
     : [h.org && h.org !== h.provider ? h.org : null, h.network && h.network !== h.org ? `Network ${h.network}` : null].filter(Boolean).join(' · ') || null;
 
-  const locValue = h.cdn ? 'Served worldwide' : regionName(h.country);
-  const locSub = h.cdn
-    ? `Visitors get the site from the nearest ${h.cdn} location.${h.country && !h.behind_cdn ? ` Main server registered in ${regionName(h.country)}.` : ''}`
-    : null;
+  // Registry records give the country an IP block is REGISTERED to, which for
+  // big hosts is head office (Hostinger: Lithuania), not where the server is.
+  // Labelled for what it is rather than passed off as the server's location.
+  const locValue = h.behind_cdn ? `${h.cdn} (worldwide)` : regionName(h.country);
+  const locSub = h.behind_cdn
+    ? `Visitors get the site from the nearest ${h.cdn} location.`
+    : h.country ? 'Where the IP address block is registered. Large hosts register at head office, so the server itself may be elsewhere.' : null;
 
   // PHP gets its own line below, so do not repeat it here.
   const serverSub = h.powered_by && !/^php\//i.test(h.powered_by) ? h.powered_by : null;
@@ -135,7 +138,7 @@ function DomainHosting({ domain, dns, hosting }) {
           </>
         )}
         <Fact label="Hosting provider" value={hostValue} sub={hostSub} note="hosting" />
-        <Fact label="Server location" value={locValue} sub={locSub} note="location" />
+        <Fact label="IP registered in" value={locValue} sub={locSub} note="location" />
         <Fact label="IP address" value={h.ip} sub={h.rdns ? `Reverse DNS: ${h.rdns}` : null} />
         <Fact label="CDN" value={h.cdn || 'None detected'} tone={h.cdn ? null : 'muted'} />
         <Fact label="Web server" value={h.server || (h.powered_by ? null : 'Not disclosed')} sub={serverSub} tone={h.server ? null : 'muted'}>
@@ -328,7 +331,42 @@ const WWW_TEXT = {
   elsewhere: ['none', 'Redirects to a different site'],
 };
 
-function Links({ links }) {
+/** "142", "At least 50,000", "No sitemap", or "Found, not counted". */
+function sitemapCount(sm) {
+  if (!sm.found) return 'No sitemap';
+  if (sm.pages == null) return 'Found, not counted';
+  return `${sm.partial ? 'At least ' : ''}${sm.pages.toLocaleString()}`;
+}
+
+function SitemapRow({ sitemap: sm }) {
+  if (!sm) return null;
+  const tone = !sm.found || sm.pages === 0 ? 'warn' : 'good';
+  return (
+    <div>
+      <div className="flex items-start gap-2.5 text-[14px]">
+        <StatusIcon state={tone} />
+        <span className="min-w-0">
+          <span className="font-600 text-[#0D246A]">Pages listed in the sitemap</span>
+          <span className="text-[#3F4A6B]"> · {sitemapCount(sm)}</span>
+          {sm.kinds?.length > 0 && (
+            <span className="block text-[13px] text-[#3F4A6B] mt-0.5">
+              {sm.kinds.map((k) => `${k.count.toLocaleString()} ${k.name}`).join(' · ')}
+            </span>
+          )}
+          {sm.url && <span className="block text-[12px] text-[#5C6685] font-mono break-all mt-0.5">{sm.url}</span>}
+        </span>
+      </div>
+      <p className="text-[12px] text-[#5C6685] mt-1.5 ml-6">
+        {sm.found
+          ? `The pages the site asks search engines to find${sm.files > 1 ? `, across ${sm.files} sitemap files` : ''}. Google may index more or fewer; Search Console has the real figure.`
+          : 'No XML sitemap was found, so we cannot count the site’s pages from outside.'}
+        {sm.partial ? ' Some of it was too large or slow to count in full, so this is a minimum.' : ''}
+      </p>
+    </div>
+  );
+}
+
+function Links({ links, sitemap }) {
   if (!links) return null;
   const { www, mixed, broken } = links;
   const wwwRow = www && WWW_TEXT[www.state];
@@ -341,6 +379,8 @@ function Links({ links }) {
       intro="Whether visitors reach the right address, and whether what the page links to actually works."
     >
       <div className="space-y-5">
+        <SitemapRow sitemap={sitemap} />
+
         {wwwRow && (
           <div>
             <div className="flex items-start gap-2.5 text-[14px]">
@@ -455,7 +495,12 @@ function summaryItems(site) {
   }
 
   items.push(['Hosting', h.behind_cdn ? `Behind ${h.cdn}` : h.provider, null]);
-  items.push(['Server location', h.cdn ? `Worldwide (${h.cdn})` : regionName(h.country), null]);
+  items.push(['IP registered in', h.behind_cdn ? `${h.cdn} (worldwide)` : regionName(h.country), null]);
+
+  const sm = site.sitemap;
+  if (sm) {
+    items.push(['Pages in sitemap', sitemapCount(sm), !sm.found || sm.pages === 0 ? 'warn' : null]);
+  }
 
   const tech = site.tech || [];
   const primary = PRIMARY_CATS.map((c) => tech.find((t) => t.cat === c)).find(Boolean);
@@ -567,7 +612,7 @@ export default function SiteDetails({ site }) {
           </div>
 
           <Crawlers ai={site.ai} />
-          <Links links={site.links} />
+          <Links links={site.links} sitemap={site.sitemap} />
         </div>
       )}
     </div>

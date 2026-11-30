@@ -34,7 +34,7 @@ const CHECK_GROUPS = [
   {
     Icon: Globe,
     title: 'Domain and hosting',
-    body: 'How old your domain is, who it is registered with and when it expires, who hosts the site and where, your DNS provider, CDN and server software, and whether the www and non-www addresses agree.',
+    body: 'How old your domain is, who it is registered with and when it expires, who hosts the site, how many pages its sitemap lists, your DNS provider, CDN and server software, and whether the www and non-www addresses agree.',
   },
   {
     Icon: Bot,

@@ -46,7 +46,7 @@ const NOTES = {
   expiry: { rank: 'gate', affects: 'Whether the site stays online', text: 'If the registration lapses, the website and email stop working and the name can be bought by someone else.' },
   dns: { rank: 'none', affects: 'Where settings are managed', text: 'The DNS provider decides where your domain points. You need access to it to change host or set up email.' },
   hosting: { rank: 'indirect', affects: 'Speed and uptime', text: 'Google does not rank by host. A slow or unreliable server hurts speed and uptime, and those do matter.' },
-  location: { rank: 'indirect', affects: 'Speed for distant visitors', text: 'A server far from your customers adds a little delay to every request. Google no longer uses server location to decide which country a site serves.' },
+  location: { rank: 'none', affects: 'Nothing directly', text: 'Google no longer uses server location to decide which country a site serves. What matters is speed for your visitors, which the speed check measures.' },
   protocol: { rank: 'indirect', affects: 'Speed', text: 'HTTP/2 and HTTP/3 load many files at once over one connection, which makes pages faster.' },
   tech: { rank: 'none', affects: 'Speed and upkeep', text: 'Google does not prefer any platform. What counts is how fast and well built the result is.' },
   tracking: { rank: 'none', affects: 'Measuring results', text: 'Tracking tools do not change rankings. Without them you cannot tell which pages and searches bring in enquiries.' },

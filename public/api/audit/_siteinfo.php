@@ -60,25 +60,25 @@ function au_site_info(array $page, array $ctx) {
     $reqs = [];
 
     if ($domain) {
-        $rdapBase = au_rdap_base_for($domain);
-        $boot = au_rdap_bootstrap_cached();
-        // Registry redirects are followed (HTTPS only): the base comes from IANA.
-        if ($rdapBase) {
-            $reqs['rdap_domain'] = ['url' => $rdapBase . 'domain/' . rawurlencode($domain), 'follow' => true, 'accept' => 'application/rdap+json, application/json'];
-        } elseif ($boot === null) {
-            $reqs['rdap_domain'] = ['url' => 'https://rdap.org/domain/' . rawurlencode($domain), 'follow' => true, 'accept' => 'application/rdap+json, application/json'];
+        // IANA's list of which registry answers RDAP for which TLD. Fetched on
+        // its own first when not cached (one quick request a week), because
+        // the rdap.org redirector refuses requests from servers (403).
+        if (au_rdap_bootstrap_cached() === null) {
+            $boot = au_multi_fetch(['b' => ['url' => 'https://data.iana.org/rdap/dns.json', 'follow' => true, 'max_bytes' => 1048576]], 4)['b'];
+            if ($boot['status'] === 200) au_rdap_bootstrap_store($boot['body']);
         }
-        // Bootstrap cached and the TLD is not in it: there is no RDAP for this
-        // TLD, so au_domain_info goes straight to WHOIS.
-        if (!$rdapBase && $boot === null) {
-            // Fetched alongside, cached for a week, so later audits go straight
-            // to the registry instead of through the rdap.org redirector.
-            $reqs['rdap_boot'] = ['url' => 'https://data.iana.org/rdap/dns.json', 'max_bytes' => 1048576];
+        // No base: this TLD has no RDAP, so au_domain_info falls back to WHOIS.
+        $rdapBase = au_rdap_base_for($domain);
+        if ($rdapBase) {
+            // Registry redirects are followed (HTTPS only): the base comes from IANA.
+            $reqs['rdap_domain'] = ['url' => $rdapBase . 'domain/' . rawurlencode($domain), 'follow' => true, 'accept' => 'application/rdap+json, application/json'];
         }
     }
     if ($ip) {
-        // The IP is already validated; URL-encoding it would mangle IPv6 colons.
-        $reqs['rdap_ip'] = ['url' => 'https://rdap.org/ip/' . $ip, 'follow' => true, 'accept' => 'application/rdap+json, application/json'];
+        // ARIN answers for its own blocks and redirects to RIPE, APNIC, LACNIC
+        // or AFRINIC for theirs. The IP is already validated; URL-encoding it
+        // would mangle IPv6 colons.
+        $reqs['rdap_ip'] = ['url' => 'https://rdap.arin.net/registry/ip/' . $ip, 'follow' => true, 'accept' => 'application/rdap+json, application/json'];
     }
 
     $origin = (string) ($ctx['origin'] ?? '');
@@ -97,11 +97,13 @@ function au_site_info(array $page, array $ctx) {
         $reqs["link$i"] = ['url' => $l['url'], 'pin' => true, 'method' => 'HEAD'];
     }
 
-    $res = au_multi_fetch($reqs);
-
-    if (isset($res['rdap_boot']) && $res['rdap_boot']['status'] === 200) {
-        au_rdap_bootstrap_store($res['rdap_boot']['body']);
+    $sitemapUrl = !empty($ctx['sitemap_ok']) ? (string) ($ctx['sitemap_url'] ?? '') : '';
+    if ($sitemapUrl !== '') {
+        $reqs['sitemap'] = ['url' => $sitemapUrl, 'pin' => true, 'count' => '<loc>', 'max_bytes' => 52428800,
+                            'accept' => 'application/xml,text/xml,*/*;q=0.8'];
     }
+
+    $res = au_multi_fetch($reqs);
 
     // ── Assemble ─────────────────────────────────────────────────────────────
     $domainInfo = au_domain_info($domain, $platform, $res['rdap_domain'] ?? null);
@@ -115,6 +117,7 @@ function au_site_info(array $page, array $ctx) {
     $www      = $wwwVariant !== null ? au_www_info($wwwVariant, $host, $res['www'] ?? null, $reqs['www']['url']) : null;
     $mixed    = ($x && $isHttps) ? au_mixed_content($x, $finalUrl) : null;
     $broken   = au_link_results($links, $res);
+    $sitemap  = au_sitemap_info($sitemapUrl, $res['sitemap'] ?? null);
 
     $info = [
         'domain'   => $domainInfo,
@@ -124,6 +127,7 @@ function au_site_info(array $page, array $ctx) {
         'tracking' => $tracking,
         'ai'       => $ai,
         'links'    => ['www' => $www, 'mixed' => $mixed, 'broken' => $broken],
+        'sitemap'  => $sitemap,
     ];
 
     $issues = au_site_issues($info, $x, $html);
@@ -148,7 +152,99 @@ function au_site_info_empty() {
         'tracking' => [],
         'ai'       => null,
         'links'    => ['www' => null, 'mixed' => null, 'broken' => null],
+        'sitemap'  => null,
     ];
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// Sitemap page count
+// ═════════════════════════════════════════════════════════════════════════════
+
+/** Child sitemap URLs listed in a sitemap index (from its first 64 KB). */
+function au_sitemap_children($xml) {
+    if (!preg_match_all('#<loc>\s*(?:<!\[CDATA\[)?\s*(.+?)\s*(?:\]\]>)?\s*</loc>#is', (string) $xml, $m)) return [];
+    $out = [];
+    foreach ($m[1] as $u) {
+        $u = html_entity_decode(trim($u), ENT_QUOTES | ENT_XML1, 'UTF-8');
+        if (preg_match('#^https?://#i', $u)) $out[$u] = true;
+    }
+    return array_keys($out);
+}
+
+/** "post-sitemap2.xml" -> "post", "wp-sitemap-posts-page-1.xml" -> "page", "sitemap_products_1.xml" -> "products". */
+function au_sitemap_kind($url) {
+    $name = strtolower(basename((string) @parse_url($url, PHP_URL_PATH)));
+    $name = preg_replace('/\.xml(\.gz)?$/', '', $name);
+    $name = str_replace(['wp-sitemap', 'sitemap'], ' ', $name);
+    $tokens = array_values(array_filter(preg_split('/[^a-z]+/', $name), function ($t) {
+        return $t !== '' && !in_array($t, ['index', 'xml', 'gz'], true);
+    }));
+    return $tokens ? au_clean(end($tokens), 30) : 'other';
+}
+
+/**
+ * How many URLs the sitemap lists. For an index, its child sitemaps are counted
+ * too (up to 30, in parallel, within the time left). "partial" means the count
+ * is a minimum: something was too big, too slow, compressed, or past the cap.
+ */
+function au_sitemap_info($url, $res) {
+    if ($url === '') return ['url' => null, 'found' => false, 'pages' => null, 'partial' => false, 'files' => 0, 'kinds' => []];
+    $out = ['url' => au_clean($url, 300), 'found' => true, 'pages' => null, 'partial' => false, 'files' => 1, 'kinds' => []];
+    if (!$res) return $out;
+
+    // A Sitemap: line or /sitemap.xml that redirects (http -> https, a plugin's
+    // own path): follow up to two hops, pinned like every other fetch.
+    $current = $url;
+    for ($hop = 0; $hop < 2 && $res['error'] === null && $res['status'] >= 300 && $res['status'] < 400; $hop++) {
+        $next = au_resolve_url($current, (string) ($res['headers']['location'] ?? ''));
+        if ($next === null || au_site_time_left() < 2) return $out;
+        $current = $next;
+        $res = au_multi_fetch(['s' => ['url' => $next, 'pin' => true, 'count' => '<loc>', 'max_bytes' => 52428800]],
+            (int) max(2, min(AUDIT_LOOKUP_TIMEOUT, floor(au_site_time_left()) - 1)))['s'];
+    }
+    if (!isset($res['count']) || $res['status'] !== 200) return $out;
+
+    $head = (string) $res['body'];
+    if (strncmp($head, "\x1f\x8b", 2) === 0) { $out['partial'] = true; return $out; }   // raw .gz file
+
+    if (stripos($head, '<sitemapindex') === false) {
+        $out['pages'] = (int) $res['count'];
+        $out['partial'] = !empty($res['partial']);
+        return $out;
+    }
+
+    // A sitemap index: count each child.
+    $children = au_sitemap_children($head);
+    $out['files'] = count($children);
+    if (!$children) return $out;
+    if (count($children) > 30 || !empty($res['partial'])) $out['partial'] = true;
+    if (au_site_time_left() < 3) { $out['partial'] = true; return $out; }
+
+    $reqs = [];
+    foreach (array_slice($children, 0, 30) as $i => $c) {
+        $reqs["c$i"] = ['url' => $c, 'pin' => true, 'count' => '<loc>', 'max_bytes' => 52428800,
+                        'accept' => 'application/xml,text/xml,*/*;q=0.8'];
+    }
+    $got = au_multi_fetch($reqs, (int) max(2, min(AUDIT_LOOKUP_TIMEOUT, floor(au_site_time_left()) - 1)));
+
+    $total = 0;
+    $kinds = [];
+    foreach (array_slice($children, 0, 30) as $i => $c) {
+        $r = $got["c$i"] ?? null;
+        $ok = $r && isset($r['count']) && $r['status'] === 200 && strncmp((string) $r['body'], "\x1f\x8b", 2) !== 0;
+        if (!$ok || !empty($r['partial']) || stripos((string) $r['body'], '<sitemapindex') !== false) $out['partial'] = true;
+        if (!$ok || stripos((string) $r['body'], '<sitemapindex') !== false) continue;
+        $n = (int) $r['count'];
+        $total += $n;
+        $kind = au_sitemap_kind($c);
+        $kinds[$kind] = ($kinds[$kind] ?? 0) + $n;
+    }
+    arsort($kinds);
+    $out['pages'] = $total;
+    foreach (array_slice($kinds, 0, 6, true) as $name => $n) {
+        if ($n > 0) $out['kinds'][] = ['name' => $name, 'count' => $n];
+    }
+    return $out;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -281,6 +377,9 @@ function au_multi_fetch(array $reqs, $timeout = AUDIT_LOOKUP_TIMEOUT) {
 
     $handles = [];
     $headerBufs = [];
+    $counts = [];
+    $heads = [];
+    $tails = [];
 
     foreach ($reqs as $k => $r) {
         $url = (string) ($r['url'] ?? '');
@@ -348,6 +447,24 @@ function au_multi_fetch(array $reqs, $timeout = AUDIT_LOOKUP_TIMEOUT) {
             return strlen($line);
         });
 
+        // Counting mode: tally a substring as the body streams in and keep only
+        // the first 64 KB. A 50 MB sitemap is then counted, never held in memory.
+        if (!empty($r['count'])) {
+            $needle = (string) $r['count'];
+            $counts[$k] = 0;
+            $heads[$k] = '';
+            $tails[$k] = '';
+            curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($c, $chunk) use (&$counts, &$heads, &$tails, $k, $needle) {
+                $buf = $tails[$k] . $chunk;
+                $counts[$k] += substr_count($buf, $needle);
+                // Shorter than the needle, so a match is never counted twice
+                // but one split across two chunks is still found.
+                $tails[$k] = strlen($needle) > 1 ? substr($buf, -(strlen($needle) - 1)) : '';
+                if (strlen($heads[$k]) < 65536) $heads[$k] .= substr($chunk, 0, 65536 - strlen($heads[$k]));
+                return strlen($chunk);
+            });
+        }
+
         curl_multi_add_handle($mh, $ch);
         $handles[$k] = $ch;
     }
@@ -385,6 +502,14 @@ function au_multi_fetch(array $reqs, $timeout = AUDIT_LOOKUP_TIMEOUT) {
             $res['ok'] = $res['status'] > 0;
             $res['headers'] = $headerBufs[$k] ?? [];
             $res['body'] = is_string($body) ? $body : '';
+        }
+        if (array_key_exists($k, $counts)) {
+            // Kept even on a timeout: a partial count is still worth showing,
+            // flagged as "at least".
+            $res['count'] = $counts[$k];
+            $res['body'] = $heads[$k];
+            $res['headers'] = $headerBufs[$k] ?? [];
+            $res['partial'] = $errno !== 0;
         }
 
         curl_multi_remove_handle($mh, $ch);
@@ -460,11 +585,10 @@ function au_registrable_domain($host) {
 }
 
 function au_rdap_bootstrap_cached() {
-    static $map = false;
-    if ($map !== false) return $map;
+    // Not memoised: it is read at most twice per audit, and a memo would hide a
+    // list fetched and stored a moment earlier in the same request.
     $data = au_cache_get('rdap-boot-dns', 7 * 86400);
-    $map = is_array($data) && !empty($data['map']) ? $data['map'] : null;
-    return $map;
+    return is_array($data) && !empty($data['map']) ? $data['map'] : null;
 }
 
 function au_rdap_bootstrap_store($json) {

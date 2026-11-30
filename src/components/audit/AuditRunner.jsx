@@ -187,11 +187,7 @@ export default function AuditRunner() {
     timers.current = [];
   };
 
-  const submit = async (e) => {
-    e.preventDefault();
-    if (phase === 'running') return;
-
-    const typed = url.trim();
+  const run = async (typed, source = 'form') => {
     if (!typed) { setError('Enter your website address to start.'); return; }
 
     setError('');
@@ -199,7 +195,7 @@ export default function AuditRunner() {
     setSubmitted(null);
     setPhase('running');
     setStep(0);
-    trackEvent('audit_started', { site: typed });
+    trackEvent('audit_started', { site: typed, source });
 
     // Walk the first five steps on a timer. They correspond to work the server
     // really is doing inside one request, so there is no finer signal to drive
@@ -255,6 +251,31 @@ export default function AuditRunner() {
       setError(err.message || 'Something went wrong. Please try again.');
     }
   };
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (phase === 'running') return;
+    run(url.trim());
+  };
+
+  // Arriving with ?url= (the Site Inspector extension's "full audit" button,
+  // or any shared link) fills the box and starts straight away. The start is
+  // deferred so React's development double-mount cancels the first attempt
+  // instead of running the audit twice.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current || typeof window === 'undefined') return undefined;
+    const given = new URLSearchParams(window.location.search).get('url');
+    if (!given || given.length > 2000) return undefined;
+    const t = setTimeout(() => {
+      autoStarted.current = true;
+      setUrl(given);
+      run(given.trim(), 'link');
+    }, 0);
+    return () => clearTimeout(t);
+    // A one-time start on arrival; later renders must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const reset = () => {
     clearTimers();
